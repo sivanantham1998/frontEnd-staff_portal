@@ -8,6 +8,9 @@ import {
   IconButton,
   Select,
   MenuItem,
+  Dialog,
+  DialogTitle,
+  Button
 } from "@mui/material";
 import FormatListBulletedOutlinedIcon from "@mui/icons-material/FormatListBulletedOutlined";
 import ChecklistOutlinedIcon from "@mui/icons-material/ChecklistOutlined";
@@ -20,6 +23,8 @@ export default function TaskStatus() {
   const [selected, setSelected] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [pendingLead, setPendingLead] = useState([]);
+  const [popup, setPopup] = useState(false)
+  const [followUp, setFollowup] = useState()
 
   const data = useLocation();
 
@@ -58,7 +63,20 @@ export default function TaskStatus() {
     let days = Math.floor(balanceDates / (60 * 60 * 24 * 1000))
     return days;
   }
-  console.log(currentItems)
+
+  const handlePopUp = (data) => {
+    setPopup(true)
+    setFollowup(data)
+  }
+  const handleClose = () => {
+    setPopup(false)
+  }
+
+  const handleFolloupUpdate = (e) => {
+    e.preventDefault()
+    alert('Working')
+    setPopup(false)
+  }
   return (
     <>
       <Paper sx={{ marginTop: "10px", padding: "30px", position: "relative" }}>
@@ -193,7 +211,7 @@ export default function TaskStatus() {
                   return (
                     <Box key={index} sx={{
                       ...blinkAnimation,
-                      height: '100px',
+                      height: '200px',
                       width: '250px',
                       display: 'flex',
                       justifyContent: 'center',
@@ -207,9 +225,57 @@ export default function TaskStatus() {
                         ? 'blinkRed 1s infinite'
                         : 'none',
                     }}>
-                      <Typography>
-                        {item.name} {item.phone}
-                      </Typography>
+                      <div>
+                        <Typography>
+                          {item.name} {item.phone}
+                        </Typography>
+                        <div style={{ height: "100px", overflow: 'auto', }}>
+                          {item.courses.map(i => (
+                            <p key={i}>
+                              {i}
+                            </p>
+                          ))}
+                        </div>
+
+                        <div>
+                          <button onClick={() => handlePopUp(item)}>FollowUp</button>
+                          <button>Admission</button>
+                        </div>
+                      </div>
+
+                      {
+                        popup && (
+                          <Dialog open={popup} onClose={handleClose} BackdropProps={{
+                            sx: {
+                              backgroundColor: 'transparent',
+                              boxShadow: "none"
+                            }
+                          }} hideBackdrop PaperProps={{
+                            sx: {
+                              background: 'rgba(250, 156, 156, 1)',
+                              boxShadow: 'none',
+                              margin: 0,
+                              padding: '10px',
+                              overflow: 'visible',
+                            },
+                          }}>
+                            <DialogTitle>
+                              Next Followup for {followUp.name}
+                            </DialogTitle>
+                            <form onSubmit={handleFolloupUpdate}>
+                              <label htmlFor="">Enter date</label>
+                              <br />
+                              <input type="date" style={{
+                                background: 'rgba(250, 156, 156, 1)',
+                                border: 'none'
+                              }} />
+                              <br />
+                              <Button type="submit">Update</Button>
+                            </form>
+                          </Dialog>
+                        )
+                      }
+
                     </Box>
                   )
                 })}
