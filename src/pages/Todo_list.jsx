@@ -24,7 +24,7 @@ export default function TaskStatus() {
   const data = useLocation();
 
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const itemsPerPage = 9;
 
   const indexLastItem = currentPage * itemsPerPage;
   const indexFirstItem = indexLastItem - itemsPerPage;
@@ -42,7 +42,23 @@ export default function TaskStatus() {
       setPendingLead(data.state);
     }
   }, [data.state]);
+  const blinkAnimation = {
+    '@keyframes blinkRed': {
+      '0%': { boxShadow: '0 0 8px red' },
+      '50%': { boxShadow: '0 0 25px red' },
+      '100%': { boxShadow: '0 0 8px red' },
+    },
+  };
 
+  const getDaysDifference = (date) => {
+    if (!date) return 0
+    let currentDate = new Date().getTime()
+    let nextFollowDate = new Date(date).getTime();
+    let balanceDates = nextFollowDate - currentDate;
+    let days = Math.floor(balanceDates / (60 * 60 * 24 * 1000))
+    return days;
+  }
+  console.log(currentItems)
   return (
     <>
       <Paper sx={{ marginTop: "10px", padding: "30px", position: "relative" }}>
@@ -87,23 +103,7 @@ export default function TaskStatus() {
             justifyContent: "flex-end",
           }}
         >
-          <Box>
-            <Select
-              value={currentPage}
-              size="small"
-              onChange={(e) => setCurrentPage(Number(e.target.value))}
-              renderValue={(value) =>
-                value ? `Page: ${value}` : "Select Page"
-              }
-              sx={{ marginRight: "20px", minWidth: "100px" }}
-            >
-              {Array.from({ length: totalPages }).map((_, index) => (
-                <MenuItem key={index + 1} value={index + 1}>
-                  {index + 1}
-                </MenuItem>
-              ))}
-            </Select>
-          </Box>
+
           <Box
             sx={{
               cursor: "pointer",
@@ -166,18 +166,58 @@ export default function TaskStatus() {
             <Typography sx={{ marginTop: "10px" }}>Empty</Typography>
           )}
           {selected === "PENDING" && (
-            <Box>
-              {currentItems.map((item, index) => (
-                <Box>
-                  <Typography>
-                    {item.name} - {item.phone}
-                  </Typography>
-                </Box>
-              ))}
+            <Box sx={{ marginTop: '15px' }}>
+              <Box sx={{ display: "flex", justifyContent: 'end' }}>
+                <Select
+                  value={currentPage}
+                  size="small"
+                  onChange={(e) => setCurrentPage(Number(e.target.value))}
+                  renderValue={(value) =>
+                    value ? `Page: ${value}` : "Select Page"
+                  }
+                  sx={{ marginRight: "15px", minWidth: "100px" }}
+                >
+                  {Array.from({ length: totalPages }).map((_, index) => (
+                    <MenuItem key={index + 1} value={index + 1}>
+                      {index + 1}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Box>
+              <Box sx={
+                { display: "flex", gap: 5, flexWrap: "wrap", alignItems: 'center', marginTop: 5 }
+              }>
+                {currentItems.map((item, index) => {
+                  let days = getDaysDifference(item.nextFollowDate)
+                  let isOverdue = days < 0;
+                  return (
+                    <Box key={index} sx={{
+                      ...blinkAnimation,
+                      height: '100px',
+                      width: '250px',
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+
+                      boxShadow: isOverdue
+                        ? '0 0 20px red'
+                        : '0 0 25px grey',
+
+                      animation: isOverdue
+                        ? 'blinkRed 1s infinite'
+                        : 'none',
+                    }}>
+                      <Typography>
+                        {item.name} {item.phone}
+                      </Typography>
+                    </Box>
+                  )
+                })}
+              </Box>
             </Box>
           )}
         </Box>
-      </Paper>
+      </Paper >
     </>
   );
 }

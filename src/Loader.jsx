@@ -8,7 +8,7 @@ export default function Loader({ size = 100, arcWidth = 6 }) {
         className="spinner"
         style={{ "--size": `${size}px`, "--arcWidth": `${arcWidth}px` }}
       >
-        <img src={logo} alt="logo" className="spinner-logo" />
+        {/* <img src={logo} alt="logo" className="spinner-logo" /> */}
       </div>
     </div>
   );

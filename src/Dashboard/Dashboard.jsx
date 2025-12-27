@@ -61,12 +61,7 @@ export default function Dashboard() {
         withCredentials: true,
       })
       .then((s) => {
-        // console.log(s.data.data);
         setCountLead(s.data.data);
-        // const erodeCunt = s.data.data.filter(
-        //   (b) => b.branch === "Idm,Erode"
-        // ).length;
-        // console.log(erodeCunt);
       })
       .catch((err) => {
         console.log(err);
@@ -75,7 +70,7 @@ export default function Dashboard() {
     const timer = setTimeout(() => setLoading(false), 1500);
     return () => clearTimeout(timer);
   }, [serverUrl, branch]);
-  // const branch = ["IDM,Erode", "IDM,Coimbatore"];
+  console.log(branch)
 
   if (loading) return <Loader />;
   return (

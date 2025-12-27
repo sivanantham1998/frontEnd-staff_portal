@@ -10,7 +10,7 @@ import CreateBranch from "./pages/CreateBranch";
 import BranchInfo from "./pages/BranchInfo";
 import AdminCreation from "./pages/AdminCreation";
 import Todo_list from "./pages/Todo_list";
-
+import Register from "./Authentication/Register"
 function App() {
   return (
     <>
@@ -18,7 +18,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
-
+          <Route path="/register" element={<Register />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
               <Route path="/dashboard" element={<Dashboard />} />
@@ -28,7 +28,6 @@ function App() {
               <Route path="branches/:name" element={<BranchInfo />} />
               <Route path="/branches/:name/admin" element={<AdminCreation />} />
               <Route path="/todolist" element={<Todo_list />} />
-              <Route index element={<Navigate to="/dashboard" replace />} />
             </Route>
           </Route>
         </Routes>

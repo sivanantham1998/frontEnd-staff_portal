@@ -32,12 +32,12 @@ export default function Login() {
         {
           username,
           password,
-        }
+        },
         // { withCredentials: true }
       );
       console.log("Login successful:", response.data);
       const in30Minutes = new Date(new Date().getTime() + 30 * 60 * 1000);
-      Cookies.set("token", response.data.token, { expires: in30Minutes });
+      Cookies.set("token", response.data.token, { expires: 1 });
       localStorage.setItem("token", response.data.token);
       navigate("/dashboard");
     } catch (error) {
